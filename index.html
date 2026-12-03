@@ -293,7 +293,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 <label class="tbtn easy"><input type="checkbox" id="easy"> かんたんモード</label>
 <button class="tbtn" id="help" aria-label="せつめい">？</button>
 <button class="tbtn tonly" id="ansBtn"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.6.5.9 1.1.9 1.8v.5h6v-.5c0-.7.3-1.3.9-1.8A6.5 6.5 0 0 0 12 2.5Z" fill="#ffc83d" stroke="#d99000" stroke-width="1.6"/><path d="M9.5 19h5M10.3 21.3h3.4" stroke="#6b7c88" stroke-width="1.8" stroke-linecap="round"/></svg>答え</button>
-<button class="tbtn" id="mod">✨ AIで かいぞう</button>
 </div>
 <div class="menu show" id="menu">
 <div class="mwrap" id="mWorlds">
@@ -310,14 +309,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 <div class="shead"><div class="vtabs" id="vtabs"></div><div class="snav"><button id="prevBtn" aria-label="まえの ステージ">◀ まえ<span class="lg">の ステージ</span></button><button id="nextBtn" aria-label="つぎの ステージ">つぎ<span class="lg">の ステージ</span> ▶</button></div><div id="toast"></div></div>
 <svg id="stage" aria-label="ゲーム盤面" preserveAspectRatio="xMidYMid meet"></svg>
 <div class="ov" id="intro"><div class="card" role="dialog" aria-label="せつめい" id="icard"></div></div>
-<div class="ov" id="mp"><div class="card" role="dialog" aria-label="ステージを かいぞう">
-<h2>✨ ステージの かたちを かえよう</h2>
-<p class="note" id="mnote"></p>
-<textarea id="mtx" maxlength="200" placeholder="れい：みちを ハートの かたちにして、さかなを 6ぴきに して"></textarea>
-<div class="chips" id="chips"></div>
-<div class="mrow"><button class="go o" id="mgo">かいぞうする</button><button class="sub" id="morig">もとに もどす</button><button class="sub" id="mclose">とじる</button></div>
-<p class="mmsg" id="mmsg"></p>
-</div></div>
 <div class="deck" id="deck"><div class="dwrap"><div class="dstage" id="dstage"></div></div><div class="dnote" id="dnoteBox" hidden></div><div class="dbar"><button id="dS1">はじめ</button><button id="dS2">まとめ</button><span class="dsp"></span><button id="dPrev" aria-label="前へ">◀</button><span id="dNo"></span><button id="dNext" aria-label="次へ">▶</button><span class="dend" id="dEnd" hidden>ここで おわり</span><span class="dsp"></span><button id="dNote">講師メモ</button><button id="dFull">全画面</button><button id="dClose">閉じる</button></div></div>
 <div class="ov top" id="tmOv"><div class="card" role="dialog" aria-label="講師メニュー" id="tmCard"></div></div>
 <div class="ov top" id="qrOv"><div class="card" role="dialog" aria-label="つづき" id="qrCard"></div></div>
@@ -551,7 +542,7 @@ const T=()=>TH[theme];
 const ORIG=JSON.parse(JSON.stringify(STAGES));
 const SEEN=ls.get((TEACHER?'pfc-t5-':'pfc-v5-')+'seen',{});let stars=ls.get((TEACHER?'pfc-t5-':'pfc-v5-')+'stars',[]),mods=ls.get((TEACHER?'pfc-t5-':'pfc-v5-')+'mods',{});
 if(!Array.isArray(stars))stars=[];if(!mods||typeof mods!=='object')mods={};
-{const m=mods[23];mods={};if(m){const c=check(m);if(c.ok){mods[23]={...c.L,look:normLook(m.look)};STAGES[23]={...c.L,intro:4,bonus:1,ch:5,look:mods[23].look}}}}
+mods={};
 const saveStars=()=>ls.set((TEACHER?'pfc-t5-':'pfc-v5-')+'stars',stars),saveMods=()=>ls.set((TEACHER?'pfc-t5-':'pfc-v5-')+'mods',mods);
 const PK=TEACHER?'pfc-t5-':'pfc-v5-';let progs=ls.get(PK+'progs',{}),sups=ls.get(PK+'sup',{});
 if(!progs||typeof progs!=='object'||Array.isArray(progs))progs={};if(!sups||typeof sups!=='object'||Array.isArray(sups))sups={};
@@ -560,7 +551,7 @@ const plain=list=>list.map(n=>n.k==='rep'?{r:n.n,c:plain(n.c)}:n.k==='if'?{if:1,
 const okProg=(p,d=0)=>Array.isArray(p)&&d<6&&p.every(n=>n==='FW'||n==='RT'||(!!n&&typeof n==='object'&&(n.if===1||(Number.isInteger(n.r)&&n.r>=2&&n.r<=9))&&okProg(n.c,d+1)));
 function forget(i){delete DRAFT[i];delete progs[i];delete sups[i];saveProgs();saveSups()}
 const CROWN_O='<svg class="crown" viewBox="0 0 24 18" width="20" height="15" aria-hidden="true"><path d="M2 16V5l5 5 5-8 5 8 5-5v11Z" fill="#fff8dc" stroke="#e0a400" stroke-width="2" stroke-dasharray="3 2" stroke-linejoin="round"/></svg>';
-let aiOn=!!ls.get(PK+'ai',false);
+const aiOn=false;
 const SUPC={0:'rep',1:'rep',2:'rep',3:'rep',4:'rep',7:'nest',9:'nest'},LEARN={rep:5,nest:10};
 const chance=i=>!!SUPC[i]&&!sups[i]&&(TEACHER||stars[LEARN[SUPC[i]]]>0);
 const CROWN='<svg class="crown" viewBox="0 0 24 18" width="20" height="15" aria-hidden="true"><path d="M2 16V5l5 5 5-8 5 8 5-5v11Z" fill="#ffc83d" stroke="#d99000" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2" fill="#ff5c8a"/></svg>';
@@ -613,7 +604,7 @@ function lvBar(){
   LV.forEach((l,i)=>{if(l.ch!==c||(i===BONUS&&!aiOn))return;const s=stars[i]||0,les=LES[l.lesson],lb=c===5?(l.bonus?'★':'B'+(i-19)):i+1;
    o+=`<button class="scard${s?' done':''}${chance(i)?' chance':''}${c===5?' bonus':''}${lock?' lock':''}" data-lv="${i}"${lock?' disabled':''}><span class="no">${lb}</span><span class="ln">${l.bonus?'AIで かいぞう':les?les.n:''}</span><span class="tt">${l.t}</span><span class="ss">${s?'★'.repeat(s)+'☆'.repeat(3-s):''}${s&&sups[i]?CROWN:''}${chance(i)?CROWN_O+'<span class="chn">スーパー ねらえる！</span>':''}</span></button>`});
   o+='</div>'}
- $('lv').innerHTML=o+(TEACHER?'<div class="mbtns"><button class="mb" id="deckBtn">📽 当日の説明スライド（投影用）</button><button class="mb" id="tmBtn">講師メニュー（AIステージ・記録の初期化）</button></div>'+HOWTO():'<div class="mbtns"><button class="mb" id="takeBtn">📱 おうちで つづきを する</button></div>');
+ $('lv').innerHTML=o+(TEACHER?'<div class="mbtns"><button class="mb" id="deckBtn">📽 当日の説明スライド（投影用）</button><button class="mb" id="tmBtn">講師メニュー（記録の初期化）</button></div>'+HOWTO():'<div class="mbtns"><button class="mb" id="takeBtn">📱 おうちで つづきを する</button></div>');
 }
 const count=list=>list.reduce((s,n)=>s+1+(isC(n)?count(n.c):0),0);
 function find(list,id){for(const n of list){if(n.id===id)return n;if(isC(n)){const r=find(n.c,id);if(r)return r}}return null}
@@ -670,7 +661,6 @@ function load(i,quiet){
  $('over').classList.remove('show');toast('');draw();show();vtabs();
  $('help').classList.add('on');$('intro').classList.remove('show');
  trayR();const key=L.lesson&&!L.bonus?'l'+L.lesson:'s'+i;if(!quiet&&!stars[i]&&!SEEN[key]){intro(100+i);SEEN[key]=1;ls.set((TEACHER?'pfc-t5-':'pfc-v5-')+'seen',SEEN)}
- modVis();
 }
 let tt;function toast(t,bad,ms){clearTimeout(tt);const e=$('toast');e.textContent=t;e.className=t?'on'+(bad?' bad':''):'';if(t)tt=setTimeout(()=>e.className='',ms||2600)}
 function* ex(list,S){for(const n of list){if(S.n++>700)return;if(n.k==='rep'){for(let i=0;i<n.n;i++){yield {rep:n.id};yield* ex(n.c,S)}}else if(n.k==='if'){const hit=!G.tiles.has((S.x+DX[S.d])+','+(S.y+DY[S.d]));yield {iff:n.id,hit};if(hit)yield* ex(n.c,S)}else yield n}}
@@ -713,8 +703,8 @@ function win(){
  $('op').textContent=sup?`めやすより ${p-c}こ すくない！`:s===3?`${c}こで かんぺき！`:`${c}こで クリア！ めやすは ${p}こ`;
  $('ocard').classList.toggle('super',sup);$('retry').style.display=s<3?'':'none';if(sup)confetti();else $('fx').innerHTML='';
  const newly=cur<20&&!was&&unlocked(),last=cur===19||cur===22;
- nextAct=cur===22&&!aiOn?()=>{$('over').classList.remove('show');menuWorlds()}:cur===BONUS?(aiOK()?()=>{$('over').classList.remove('show');openMod()}:()=>{$('over').classList.remove('show');menuWorlds()}):cur===19?(unlocked()?()=>load(20):()=>{$('over').classList.remove('show');menuWorlds()}):()=>load(cur+1);
- $('next').textContent=cur===22&&!aiOn?'メニューへ ▶':cur===BONUS?(aiOK()?'✨ AIで かいぞう':'メニューへ ▶'):cur===19&&!unlocked()?'メニューへ ▶':cur===19?'ボーナスしょうへ ▶':LV[cur+1]?.ch!==LV[cur].ch?'つぎの しょうへ ▶':'つぎへ ▶';
+ nextAct=cur>=22?()=>{$('over').classList.remove('show');menuWorlds()}:cur===19?(unlocked()?()=>load(20):()=>{$('over').classList.remove('show');menuWorlds()}):()=>load(cur+1);
+ $('next').textContent=cur>=22?'メニューへ ▶':cur===19&&!unlocked()?'メニューへ ▶':cur===19?'ボーナスしょうへ ▶':LV[cur+1]?.ch!==LV[cur].ch?'つぎの しょうへ ▶':'つぎへ ▶';
  $('oalg').textContent=LES[LV[cur].lesson]?'できた アルゴリズム：'+LES[LV[cur].lesson].n:'';
  $('onews').textContent=newly?'ボーナスしょうが ひらいたよ！':learnN==='rep'?'ステージ1〜5で スーパー クリアが ねらえるよ！':learnN==='nest'?'ステージ8と10で スーパー クリアが ねらえるよ！':LV[cur].vars?'3つの みち ぜんぶ クリア！':'';
  $('oimg').innerHTML=theme==='classic'?`<img src="${IMG.happy.src}" alt="">`:theme==='voxel'?`<svg viewBox="-42 -62 84 70" width="156" height="130">${voxR(vpm(true,curLook()),.05,0,5.5,6,0)}</svg>`:`<svg viewBox="0 0 16 16" width="130" height="130" shape-rendering="crispEdges">${spr(pxLook(PX.happy,'happy',curLook()),1,0,0,false,pxPal(curLook()))}</svg>`;$('over').classList.add('show');lvBar();setGoal();nav();
@@ -779,7 +769,7 @@ function showAns(){
 }
 function ansList(){
  if(!TEACHER)return;
- $('ansList').innerHTML='<h3 class="chh">答え一覧（講師用）</h3>'+LV.map((l,i)=>{const sol=SOLS[i],les=LES[l.lesson];return `<div class="ansrow"><div><h4>${l.ch===5?(l.bonus?'★':'B'+(i-19)):i+1}. ${l.t}</h4><p>${les?les.k.replace(/（.*）/,''):'AIで改造'}・ブロック${ansCount(sol)}個</p>${tipOf(i)?`<p style="margin-top:4px">${tipOf(i)}</p>`:''}</div><div class="eq"><div class="row">${ansHTML(sol)}</div></div>${supHTML(i,false)}</div>`}).join('');
+ $('ansList').innerHTML='<h3 class="chh">答え一覧（講師用）</h3>'+LV.map((l,i)=>{if(i===BONUS)return '';const sol=SOLS[i],les=LES[l.lesson];return `<div class="ansrow"><div><h4>${l.ch===5?(l.bonus?'★':'B'+(i-19)):i+1}. ${l.t}</h4><p>${les?les.k.replace(/（.*）/,''):'AIで改造'}・ブロック${ansCount(sol)}個</p>${tipOf(i)?`<p style="margin-top:4px">${tipOf(i)}</p>`:''}</div><div class="eq"><div class="row">${ansHTML(sol)}</div></div>${supHTML(i,false)}</div>`}).join('');
 }
 const ifb=inner=>`<div class="loop iff"><div class="lh"><svg width="24" height="24" viewBox="-15 -15 30 30">${IFI}</svg><span class="cond">もし まえが<br>うみなら</span></div><div class="lbody"><div class="seq">${inner}</div></div></div>`;
 const lp=(n,inner)=>`<div class="loop"><div class="lh"><svg width="24" height="24" viewBox="-15 -15 30 30">${REPI}</svg><span class="cnt">×${n}</span></div><div class="lbody"><div class="seq">${inner}</div></div></div>`;
@@ -805,73 +795,7 @@ function intro(n){$('icard').innerHTML=(typeof n==='number'&&n>=100?lessonCard(n
 $('intro').addEventListener('click',e=>{if(e.target.id==='iok'||e.target.id==='intro')$('intro').classList.remove('show')});
 $('help').addEventListener('click',()=>intro(100+cur));
 
-/* ---------- AI remodel ---------- */
-function check(L){
- if(!L||!Array.isArray(L.m))return {ok:false,why:'かたちが よめなかった'};
- const m=L.m.map(r=>String(r).toUpperCase().replace(/[^.#FS]/g,'.'));
- if(m.length<1||m.length>8||m.some(r=>r.length>8))return {ok:false,why:'ステージが おおきすぎる（8×8まで）'};
- const w=Math.max(...m.map(r=>r.length)),mm=m.map(r=>r.padEnd(w,'.')),all=mm.join('');
- if((all.match(/S/g)||[]).length!==1)return {ok:false,why:'スタートが 1こじゃない'};
- const nf=(all.match(/F/g)||[]).length;if(nf<1||nf>12)return {ok:false,why:'さかなの かずが へん'};
- const g=parse({m:mm}),seen=new Set([g.s.join(',')]),q=[g.s];
- while(q.length){const [x,y]=q.shift();for(let d=0;d<4;d++){const k=(x+DX[d])+','+(y+DY[d]);if(g.tiles.has(k)&&!seen.has(k)){seen.add(k);q.push([x+DX[d],y+DY[d]])}}}
- if(g.fish.some(([x,y])=>!seen.has(x+','+y)))return {ok:false,why:'とどかない さかなが いる'};
- return {ok:true,L:{t:String(L.t||'かいぞう ステージ').slice(0,24),par:Math.max(1,Math.min(40,Math.round(+L.par)||nf*3)),m:mm}};
-}
-const CHIPS=['みちを ながく','さかなを ふやして','もっと むずかしく','もっと かんたんに','ぐるぐる うずまきの みち','ハートの かたちに','くりかえしが つかえる ステージに'];
-$('chips').innerHTML=CHIPS.map(c=>`<button data-chip="${c}">${c}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-chip]');if(b){$('mtx').value=b.dataset.chip;$('mtx').focus()}});
-let sample=null,busy=null;
-const mmsg=(t,bad)=>{$('mmsg').textContent=t;$('mmsg').className='mmsg'+(bad?' bad':'')};
-const CHIPS_LOOK=['あかい ペンギンに ぼうし','きんいろの おうかん','めがねと マフラー','ピンクの さかな'];
-function openMod(){if(cur!==BONUS)return;stop();const lk=theme!=='classic';document.querySelector('#mp h2').textContent=lk?'✨ ステージと みためを かえよう':'✨ ステージの かたちを かえよう';$('mnote').innerHTML=lk?'みちの かたち・さかなの かず・むずかしさ に くわえて、<br>ペンギンの いろ・マフラー・ぼうし・めがね、さかなの いろも かえられるよ。':'かえられるのは みちの かたち・さかなの かず・むずかしさ だよ。<br>このせかいでは ペンギンや えの みためは かえられないよ。';$('chips').innerHTML=CHIPS.concat(lk?CHIPS_LOOK:[]).map(c=>`<button data-chip="${c}">${c}</button>`).join('');$('mp').classList.add('show');mmsg('');$('morig').style.display=mods[BONUS]?'':'none';$('mtx').focus()}
-const aiOK=()=>!!sample&&navigator.onLine!==false;
-function modVis(){$('mod').classList.toggle('on',aiOK()&&cur===BONUS);if(!aiOK())$('mp').classList.remove('show')}
-addEventListener('online',modVis);addEventListener('offline',modVis);
-$('mod').addEventListener('click',openMod);
-$('mclose').addEventListener('click',()=>{busy?.abort();$('mp').classList.remove('show')});
-$('morig').addEventListener('click',()=>{LV[cur]=JSON.parse(JSON.stringify(ORIG[cur]));delete mods[cur];saveMods();forget(cur);$('mp').classList.remove('show');load(cur);toast('もとの ステージに もどしたよ')});
-$('mgo').addEventListener('click',async()=>{
- const ask=$('mtx').value.trim();if(!ask){mmsg('どう かえたいか かいてね',true);return}
- if(!sample){mmsg('AIが いまは つかえないみたい',true);return}
- const L=LV[cur];
- const prompt=`あなたは子ども向けプログラミングパズルのステージ職人です。ステージを1つ作り直してください。
-ルール:
-- ステージは文字の行の配列。1文字が1マス。"."=海(何もない) "#"=氷のゆか "F"=さかなのいるゆか "S"=スタート(ペンギンがいるゆか)。
-- 横は最大8文字、縦は最大8行。Sはちょうど1こ。Fは1〜12こ。
-- ペンギンは最初、右(→、行の文字が増える方向)を向いている。「まえへ」で向いている方向に1マス進み、「みぎに まわる」でその場で右に90度回る(左を向くには右に3回)。海に入ると失敗。すべてのFにSからゆかを通って行けること。
-- プレイヤーは「まえへ」「みぎに まわる」「くりかえし(2〜9回、入れ子可)」でプログラムを組む。
-- par はくりかえしを上手に使ったときの最小ブロック数の目安(くりかえしブロック自体も1こと数える)。
-- title は小学生向けに、ひらがな中心で16文字以内。
-今のステージ: ${JSON.stringify({title:L.t,par:L.par,map:L.m})}
-子どもからのリクエスト: 「${ask}」
-${theme==='classic'?`変えられるのは「道の形」「魚の数と場所」「スタートの場所」「むずかしさ」「ステージ名」だけです。
-キャラクター・色・絵・背景・音・ルールなど、見た目や仕組みを変える頼みは実現できません。そのときは、頼みの中からステージの形に生かせる部分を使ってください(例:「ネコにして」→ ネコの顔の形の道)。`:`変えられるのは「道の形」「魚の数と場所」「スタートの場所」「むずかしさ」「ステージ名」と、下の「look」だけです。
-look は ペンギンと魚の見た目の設定で、次の項目しかありません:
-- body: ペンギンの体の色 / scarf: マフラーの色(なしは null) / hat: "cap"(ぼうし) か "ribbon"(リボン) か "crown"(おうかん) か null / hatColor: ぼうしやリボンの色 / glasses: めがね(true/false) / fish: 魚の色
-- 色は必ず次の中から選ぶ: ${Object.keys(LOOKC).join('、')}。null なら標準の色。
-- 今の look: ${JSON.stringify(L.look||null)}
-- 見た目の頼みがなければ今の look をそのまま返す。
-- リストにない色・別のキャラクターや動物にする・模様や絵を描く・背景や音を変える などはできません。近い選択肢に置きかえるか、msg でやさしく伝えてください(例:「ネコには できないけど、ちゃいろの ペンギンに したよ！」)。既存のアニメやゲームのキャラクターに似せる頼みには、色だけ近づけず、ふつうに楽しい組み合わせにしてください。`}
-リクエストが ステージ作りと関係ないときや 不適切なときは、今のステージを少しだけ楽しく変えてください。
-msg には、子どもへの ひらがな中心の ひとこと(30文字以内)を入れてください。頼みの一部ができなかったときは、やさしくそれを伝えてください(例:「ペンギンは かえられないけど、ネコの かおの みちに したよ！」)。全部できたときは「できたよ！」のような短い言葉にしてください。
-JSONだけを返してください: {"title":string,"par":number,"map":string[],"msg":string${theme==='classic'?'':',"look":object|null'}}`;
- busy=new AbortController();$('mgo').disabled=true;mmsg('AIが かんがえちゅう…');
- try{
-  let v;
-  try{v=await sample.json(prompt,{signal:busy.signal,modelTier:'default'})}
-  catch(e){if(e&&e.code)throw e;const r=await sample(prompt,{signal:busy.signal});v=JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
-  const c=check({t:v?.title,par:v?.par,m:v?.map});
-  if(!c.ok){mmsg('うまく できなかった：'+c.why+'。もう いちど ためしてね',true);return}
-  if(cur!==BONUS)return;const look=theme==='classic'?null:normLook(v?.look);LV[BONUS]={...c.L,intro:4,bonus:1,ch:5,look};mods[BONUS]={...c.L,look};stars[BONUS]=0;saveStars();saveMods();forget(BONUS);$('mp').classList.remove('show');load(cur);$('intro').classList.remove('show');toast(String(v?.msg||'かいぞう かんりょう！').slice(0,40),false,5200);
- }catch(e){
-  if(e?.name==='AbortError')return;
-  mmsg(e?.code==='rate_limited'?'すこし まってから もう いちど':e?.code==='not_granted'?'AIを つかう きょかが ないみたい':'うまく いかなかった。もう いちど ためしてね',true);
-  if(e?.code==='not_granted'){sample=null;modVis()}
- }finally{$('mgo').disabled=false;busy=null}
-});
-(async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}modVis()})();
-
+const aiOK=()=>false;
 /* ---------- drag & drop ---------- */
 let drag=null,suppress=false;
 function parentList(list,id){for(const n of list){if(n.id===id)return list;if(isC(n)){const r=parentList(n.c,id);if(r)return r}}return null}
@@ -999,16 +923,16 @@ function resetAll(){stars=[];progs={};sups={};mods={};for(const k in SEEN)delete
 const TPIN='2580';
 const HOWTO=()=>`<details class="howto" open><summary>当日の運用手順（生徒用の端末）</summary>
 <p class="pinline">生徒用の講師メニューの暗証番号：<b>${TPIN}</b></p>
-<h4>1回目の前（各端末で1回）</h4><ol><li>生徒用ページを開き、メニュー画面のタイトル「ペンギンの さかなコード」を<b>3秒長押し</b>します。</li><li>暗証番号 <b>${TPIN}</b> を入れて「開く」を押します。</li><li>「AIで改造するステージ（ボーナス★）を出す」をオン／オフします（初期値はオフ）。</li><li>「この端末の記録をすべて消す」を<b>2回</b>押します（1回目で赤くなり、4秒以内にもう一度）。</li><li>「閉じる」を押します。閉じると鍵がかかり、子どもは開けません。</li></ol>
-<h4>2回目以降の前（各端末）</h4><ol><li>タイトルを3秒長押し → 暗証番号 → 「この端末の記録をすべて消す」を2回 → 「閉じる」。AIステージの設定は前回のまま残ります。</li></ol>
+<h4>1回目の前（各端末で1回）</h4><ol><li>生徒用ページを開き、メニュー画面のタイトル「ペンギンの さかなコード」を<b>3秒長押し</b>します。</li><li>暗証番号 <b>${TPIN}</b> を入れて「開く」を押します。</li><li>「この端末の記録をすべて消す」を<b>2回</b>押します（1回目で赤くなり、4秒以内にもう一度）。</li><li>「閉じる」を押します。閉じると鍵がかかり、子どもは開けません。</li></ol>
+<h4>2回目以降の前（各端末）</h4><ol><li>タイトルを3秒長押し → 暗証番号 → 「この端末の記録をすべて消す」を2回 → 「閉じる」。</li></ol>
 <h4>説明スライド</h4><ol><li>講師用ページのメニューにある「📽 当日の説明スライド（投影用）」を押し、「全画面」でプロジェクターに映します。</li><li>「はじめ」（7枚・約5分）と「まとめ」（5枚・約5分）は別々のスライドです。はじめは「きょうの めあて」で止まるので、そこで閉じてプレイ開始。終了前に開き直して「まとめ」ボタンから始めます。</li><li>→ キー・スペース・クリックで次へ、← で前へ。N キーか「講師メモ」で、話すことのメモを表示します（投影中は隠しておけます）。</li></ol><h4>時間内に終わらなかった子</h4><ol><li>メニューの下の「📱 おうちで つづきを する」を押します。</li><li>その場で、保護者のスマホのカメラでQRコードを読み取ってもらいます。読み取った時点で記録がスマホに入り、家ではページを開くだけで続きから遊べます。</li><li>控えとして、QRコードの画面を写真に撮ってもらいます。あとで写真のQRコードを読み取れば（iPhoneは写真アプリでQRを長押し、AndroidはGoogleレンズ）、続きから始められます。</li></ol>
-<h4>記録について</h4><ul><li>★などの記録は、その端末のブラウザの中だけに保存されます（サーバーには送りません）。ブラウザのデータを消したり、シークレットウィンドウを閉じたりすると消えます。</li><li>持ち帰りで引き継ぐのは、クリアした★・スーパークリア・AIステージの設定です。クリアしたときのプログラムも引き継ぎます。</li><li>QRコードには、進み具合そのものが書き込まれています（サーバーには保存しません）。生徒用ページが公開されている限り、期限なく使えます。非公開にしている間は開けません。</li></ul></details>`;let tmOK=TEACHER,rstT=0,lpT=null;
+<h4>記録について</h4><ul><li>★などの記録は、その端末のブラウザの中だけに保存されます（サーバーには送りません）。ブラウザのデータを消したり、シークレットウィンドウを閉じたりすると消えます。</li><li>持ち帰りで引き継ぐのは、クリアした★とスーパークリアです。クリアしたときのプログラムも引き継ぎます。</li><li>QRコードには、進み具合そのものが書き込まれています（サーバーには保存しません）。生徒用ページが公開されている限り、期限なく使えます。非公開にしている間は開けません。</li></ul></details>`;let tmOK=TEACHER,rstT=0,lpT=null;
 function tmRender(){
  const c=$('tmCard');
  if(!tmOK){c.innerHTML=`<h2>講師メニュー</h2><p class="note">講師用の暗証番号を入れてください。</p><input id="tmPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" class="pin"><p class="mmsg bad" id="tmMsg"></p><div class="mrow"><button class="go" id="tmGo">開く</button><button class="sub" data-tmclose>閉じる</button></div>`;setTimeout(()=>$('tmPin')?.focus(),50);return}
  c.innerHTML=`<h2>講師メニュー</h2><p class="note">${TEACHER?'講師用の記録と設定です。':'この端末（生徒用）の設定です。'}</p>
- <label class="tmrow"><input type="checkbox" id="tmAi"${aiOn?' checked':''}><span><b>AIで改造するステージ（ボーナス★）を出す</b><br><small>オンにすると、ボーナス章の最後に★ステージが出ます。インターネット接続が必要です。</small></span></label>
- <div class="tmrow col"><b>記録の初期化</b><small>★・保存したプログラム・スーパークリア・説明の既読・AI改造ステージを消します。絵のスタイル、かんたんモード、AIステージの設定は残ります。</small><button class="rst" id="rstBtn">この端末の記録をすべて消す</button></div>
+ 
+ <div class="tmrow col"><b>記録の初期化</b><small>★・保存したプログラム・スーパークリア・説明の既読を消します。絵のスタイルとかんたんモードは残ります。</small><button class="rst" id="rstBtn">この端末の記録をすべて消す</button></div>
  <p class="mmsg" id="tmMsg"></p><div class="mrow"><button class="go" data-tmclose>閉じる</button></div>`}
 function tmOpen(){tmRender();$('tmOv').classList.add('show')}
 $('tmOv').addEventListener('click',e=>{const t=e.target;
@@ -1016,13 +940,12 @@ $('tmOv').addEventListener('click',e=>{const t=e.target;
  if(t.id==='tmGo'){if($('tmPin').value===TPIN){tmOK=true;tmRender()}else{$('tmMsg').textContent='暗証番号が違います';$('tmPin').value=''}return}
  if(t.id==='rstBtn'){if(Date.now()-rstT<4000){rstT=0;resetAll();tmRender();$('tmMsg').textContent='この端末の記録をすべて消しました。';return}
   rstT=Date.now();t.classList.add('arm');t.textContent='本当に消す場合は、もう一度押してください';setTimeout(()=>{if(t.isConnected&&Date.now()-rstT>=3900){t.classList.remove('arm');t.textContent='この端末の記録をすべて消す'}},4000)}});
-$('tmOv').addEventListener('change',e=>{if(e.target.id!=='tmAi')return;aiOn=e.target.checked;ls.set(PK+'ai',aiOn);lvBar();if(G)nav();$('tmMsg').textContent=aiOn?'★ステージを表示しました。':'★ステージを非表示にしました。'});
 $('tmOv').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tmPin')$('tmGo').click()});
 {const t=document.querySelector('.mtitle');const cancel=()=>{clearTimeout(lpT);lpT=null};
  t.addEventListener('pointerdown',e=>{cancel();lpT=setTimeout(()=>{lpT=null;tmOpen()},3000)});
  ['pointerup','pointerleave','pointercancel'].forEach(k=>t.addEventListener(k,cancel));t.addEventListener('contextmenu',e=>e.preventDefault())}
 /* ---------- take home: QR code / passcode ---------- */
-const HOME_URL='https://claude.ai/artifact/WJUvzv41FQRJ2pVD8HsnNm',SUPI=[0,1,2,3,4,7,9];
+const HOME_URL='https://okayamatoyotasystemservice.github.io/penguin-code/',SUPI=[0,1,2,3,4,7,9];
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const b32=(n,w)=>{let o='';do{o=B32[Number(n%32n)]+o;n/=32n}while(n>0n);return o.padStart(w||1,'0')};
 function encProg(){let n=0n;for(let i=0;i<24;i++)n+=BigInt(Math.min(3,Math.max(0,stars[i]|0)))<<BigInt(2*i);SUPI.forEach((i,k)=>{if(sups[i]&&stars[i]>0)n|=1n<<BigInt(48+k)});if(aiOn)n|=1n<<55n;
@@ -1053,7 +976,7 @@ function showTake(){const code=encProg(),pc=encProgs(),url=HOME_URL+'#p-'+code+(
 let pend=null;
 function askRestore(d,how){pend=d;const n=NS.filter(i=>d.stars[i]>0).length,s=d.stars.reduce((a,b)=>a+b,0);
  $('qrCard').innerHTML=`<h2>つづきの きろくが あったよ</h2><p>クリア ${n} / 20　★${s}</p>${d.progs&&Object.keys(d.progs).length?'<p class="note">クリアした プログラムも いっしょに よみこむよ</p>':''}<p class="note">${how}</p><div class="mrow"><button class="go" id="rsYes">つづきから あそぶ</button><button class="sub" data-qrclose>やめる</button></div>`;$('qrOv').classList.add('show')}
-function applyRestore(d){for(let i=0;i<24;i++)stars[i]=Math.max(stars[i]||0,d.stars[i]||0);if(d.progs){for(const i in d.progs)if(stars[i]>0&&!progs[i])progs[i]=d.progs[i];saveProgs()}Object.assign(sups,d.sups);if(d.ai&&!aiOn){aiOn=true;ls.set(PK+'ai',true)}
+function applyRestore(d){for(let i=0;i<24;i++)stars[i]=Math.max(stars[i]||0,d.stars[i]||0);if(d.progs){for(const i in d.progs)if(stars[i]>0&&!progs[i])progs[i]=d.progs[i];saveProgs()}Object.assign(sups,d.sups);
  saveStars();saveSups();menuWorlds();$('mprog').textContent='つづきの きろくを よみこんだよ！ '+$('mprog').textContent}
 $('qrOv').addEventListener('click',e=>{const t=e.target;
  if(t.id==='qrOv'||t.closest('[data-qrclose]')){$('qrOv').classList.remove('show');pend=null;return}
@@ -1073,7 +996,7 @@ $('retry').addEventListener('click',()=>{$('over').classList.remove('show');$('f
 $('prevBtn').addEventListener('click',()=>{if(canGo(cur-1))load(cur-1)});
 $('nextBtn').addEventListener('click',()=>{if(canGo(cur+1))load(cur+1)});
 $('over').addEventListener('click',e=>{if(e.target.id==='over')$('over').classList.remove('show')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')['over','intro','mp','ansOv'].forEach(i=>$(i).classList.remove('show'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['over','intro','ansOv'].forEach(i=>$(i).classList.remove('show'))});
 if(TEACHER){document.body.classList.add('teacher');document.querySelector('.top').insertAdjacentHTML('afterbegin','<span class="tbadge">講師用</span>');document.querySelector('.mtitle').insertAdjacentHTML('afterend','<p class="msub"><span class="tbadge">講師用：全ステージ解放・答えつき</span></p>')}
 setTheme(theme);load(0,true);menuWorlds();ansList();
 if(!TEACHER){const h=(location.hash||'').match(/^#p-([0-9a-z-]+)$/i);if(h){const pt=h[1].split('-'),d=decProg(pt[0]);if(d&&pt[1])d.progs=decProgs(pt[1]);if(d)askRestore(d,'QRコードの きろくを よみこむよ');try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
