@@ -361,6 +361,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 .scard.next{position:relative;border:3px solid #ff9b25;animation:nxp 1.8s ease-in-out infinite}
 .scard.next::after{content:"つぎは ここ！";position:absolute;top:-11px;right:10px;background:#ff9b25;color:#fff;font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px;font-family:var(--title)}
 @keyframes nxp{50%{box-shadow:0 0 0 6px rgba(255,155,37,.35),0 4px 0 rgba(0,0,0,.15)}}
+
+/* v29: larger labels and repeat counter */
+.run-row .mini button,.tray .tools button{width:78px;height:64px;font-size:13px}
+.run-row .mini button .ic,.tray .tools button .ic{width:26px;height:26px}
+#spdv{font-size:15px!important}
+.tl{font-size:14px}
+.tip{font-size:14px}
+.lh .cn{gap:4px}
+.lh .cb{width:30px;height:30px;font-size:21px;border-radius:10px}
+.strip.busy .lh .cb{display:none}
+.lh .cv{display:inline-flex;align-items:baseline;justify-content:center;gap:1px;min-width:50px;height:30px;padding:0 5px;background:#fff;color:#d87406;border-radius:10px;font-size:13px;line-height:30px;font-family:var(--title)}
+.lh .cv em{font-style:normal;font-size:21px;line-height:30px}
+.th-pixel .lh .cv{border-radius:0}
+.lh .dots{gap:4px;max-width:78px;margin-top:4px}
+.lh .dots i{width:11px;height:11px;background:rgba(255,255,255,.5)}
 @media(prefers-reduced-motion:reduce){.ins,.tb.nb .pc,.scard.next,.startb,.pc.err,.loop.err,.loop.pulse,.spk,.dm.tw{animation:none}}
 </style>
 </head>
@@ -710,7 +725,7 @@ const listOf=c=>c===null?prog:(find(prog,c)?.c||null);
 function parentId(list,id,p=null){for(const n of list){if(n.id===id)return p;if(isC(n)){const r=parentId(n.c,id,n.id);if(r!==undefined)return r}}return undefined}
 const newNode=k=>k==='rep'?{id:uid++,k,n:2,c:[]}:k==='if'?{id:uid++,k,c:[]}:{id:uid++,k};
 function fixIns(){let L=listOf(ins.c);if(!L){ins={c:null,a:null};L=prog}
- if(ins.a&&!L.some(n=>n.id===ins.a))ins.a=null;if(ins.a===0&&!L.length)ins.a=null;if(sel!==null&&!find(prog,sel))sel=null}
+ if(ins.a&&!L.some(n=>n.id===ins.a))ins.a=null;if(ins.a&&L.length&&L[L.length-1].id===ins.a)ins.a=null;if(ins.a===0&&!L.length)ins.a=null;if(sel!==null&&!find(prog,sel))sel=null}
 function snap(){hist.push(JSON.stringify(plain(prog)));if(hist.length>40)hist.shift();undoBtn()}
 function undoBtn(){const b=$('undo');if(b)b.disabled=!hist.length||running}
 function insertAt(n){fixIns();const L=listOf(ins.c),i=ins.a===0?0:ins.a===null?L.length:L.findIndex(x=>x.id===ins.a)+1;L.splice(i,0,n);
@@ -726,7 +741,7 @@ function rend(list,cid){
  if(list.length&&here(0))h+=CUR;
  h+=list.map(n=>{const x=(sel===n.id?' sel':'')+(errId===n.id?' err':'');let b;
   if(n.k==='if')b=`<div class="loop iff${x}" id="b${n.id}" data-n="${n.id}"><div class="lh" data-sel="${n.id}"><svg width="30" height="30" viewBox="-15 -15 30 30">${IFI}</svg><span class="cond">もし まえが<br>うみなら</span><button class="ldel" data-x="${n.id}" aria-label="けす">✕</button></div><div class="lbody${ins.c===n.id?' act':''}" data-a="${n.id}"><div class="seq">${rend(n.c,n.id)}</div></div></div>`;
-  else if(n.k==='rep')b=`<div class="loop${x}" id="b${n.id}" data-n="${n.id}"><div class="lh" data-sel="${n.id}"><svg width="28" height="28" viewBox="-15 -15 30 30">${REPI}</svg><span class="cn"><button class="cb" data-m="${n.id}" aria-label="へらす"${n.n<=2?' disabled':''}>－</button><b class="cv">${n.n}かい</b><button class="cb" data-p="${n.id}" aria-label="ふやす"${n.n>=9?' disabled':''}>＋</button></span><span class="dots">${'<i></i>'.repeat(n.n)}</span><button class="ldel" data-x="${n.id}" aria-label="けす">✕</button></div><div class="lbody${ins.c===n.id?' act':''}" data-a="${n.id}"><div class="seq">${rend(n.c,n.id)}</div></div></div>`;
+  else if(n.k==='rep')b=`<div class="loop${x}" id="b${n.id}" data-n="${n.id}"><div class="lh" data-sel="${n.id}"><svg width="28" height="28" viewBox="-15 -15 30 30">${REPI}</svg><span class="cn"><button class="cb" data-m="${n.id}" aria-label="へらす"${n.n<=2?' disabled':''}>－</button><b class="cv"><em>${n.n}</em>かい</b><button class="cb" data-p="${n.id}" aria-label="ふやす"${n.n>=9?' disabled':''}>＋</button></span><span class="dots">${'<i></i>'.repeat(n.n)}</span><button class="ldel" data-x="${n.id}" aria-label="けす">✕</button></div><div class="lbody${ins.c===n.id?' act':''}" data-a="${n.id}"><div class="seq">${rend(n.c,n.id)}</div></div></div>`;
   else b=`<button class="pc${x}" id="b${n.id}" data-n="${n.id}" data-sel="${n.id}" aria-label="${BN2[n.k]}">${pieceSVG(n.k)}<span class="del" data-x="${n.id}" aria-label="けす">✕</span></button>`;
   return b+(here(n.id)?CUR:'')}).join('');
  h+=here(null)?CUR:`<button class="slot" data-s="${root?-1:cid}" aria-label="ここに ブロックを いれる">＋</button>`;
@@ -742,7 +757,7 @@ function show(){
  const c=count(prog),pr=LV[cur].par;$('bc').innerHTML=`ブロック <b>${c}</b>こ / めやす ${pr}こ`;$('bc').classList.toggle('over',c>pr);
 }
 function trayR(){
- $('tray').innerHTML=avail(cur).map(k=>`<button class="tb${k==='FW'||SEEN['nb'+k]?'':' nb'}" data-add="${k}" aria-label="${TN[k]}"><span class="pc">${pieceSVG(k)}</span><span class="tl">${TN[k]}</span></button>`).join('')+`<p class="tip">ならべた ブロックを タップすると ✕で けせるよ</p>`;
+ $('tray').innerHTML=avail(cur).map(k=>`<button class="tb${k==='FW'||SEEN['nb'+k]?'':' nb'}" data-add="${k}" aria-label="${TN[k]}"><span class="pc">${pieceSVG(k)}</span><span class="tl">${TN[k]}</span></button>`).join('')+`<p class="tip">ならべた ブロックは、そとへ ドラッグするか、タップして ✕で けせるよ</p>`;
 }
 function setTheme(n){
  theme=n;ls.set('pfc-theme2',n);
@@ -782,9 +797,9 @@ function flat(list,out){for(const n of list){if(out.length>400)return out;if(n.k
 function setRunIcon(on){$('runic').innerHTML=on?'<rect x="6" y="6" width="28" height="32" rx="'+(theme==='pixel'?0:5)+'" fill="#fff"/>':theme==='pixel'?'<path d="M8 4 L36 22 L8 40Z" fill="#fff" shape-rendering="crispEdges"/>':'<path d="M6 4 L36 22 L6 40Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'}
 function stop(){running=false;$('strip').classList.remove('busy');clearTimeout(timer);document.querySelectorAll('.run,.loop.on').forEach(e=>e.classList.remove('run','on'));setRunIcon(false);undoBtn()}
 function setOn(id,self){const ns=new Set();if(self!=null)ns.add(self);let p=PAR.get(id);while(p!=null){ns.add(p);p=PAR.get(p)}
- for(const q of onSet)if(!ns.has(q)){const e=$('b'+q);if(!e)continue;e.classList.remove('on');const n=find(prog,q);if(n?.k==='rep'){e.querySelectorAll(':scope>.lh .dots i').forEach(d=>d.className='d');const v=e.querySelector(':scope>.lh .cv');if(v)v.textContent=n.n+'かい'}}
+ for(const q of onSet)if(!ns.has(q)){const e=$('b'+q);if(!e)continue;e.classList.remove('on');const n=find(prog,q);if(n?.k==='rep'){e.querySelectorAll(':scope>.lh .dots i').forEach(d=>d.className='d');const v=e.querySelector(':scope>.lh .cv');if(v)v.innerHTML=`<em>${n.n}</em>かい`}}
  for(const q of ns)$('b'+q)?.classList.add('on');onSet=ns}
-function repShow(id,i){const e=$('b'+id);if(!e)return;e.querySelectorAll(':scope>.lh .dots i').forEach((d,k)=>d.className=k<i?'d':k===i?'c':'');const v=e.querySelector(':scope>.lh .cv');if(v)v.textContent=(i+1)+'かいめ';e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')}
+function repShow(id,i){const e=$('b'+id);if(!e)return;e.querySelectorAll(':scope>.lh .dots i').forEach((d,k)=>d.className=k<i?'d':k===i?'c':'');const v=e.querySelector(':scope>.lh .cv');if(v)v.innerHTML=`<em>${i+1}</em>かいめ`;e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')}
 function inRep(id){let p=PAR.get(id);while(p!=null){if(find(prog,p)?.k==='rep')return true;p=PAR.get(p)}return false}
 function failHint(id){return inRep(id)?'くりかえす かずを みてみよう！':JSON.stringify(plain(prog)).includes('RT')?'まがる ばしょは あっているかな？':'すすむ かずを かぞえてみよう！'}
 function endHint(){const n=G.fish.length-st.got.size;let x=st.x,y=st.y;for(let k=0;k<12;k++){x+=DX[st.d];y+=DY[st.d];if(!G.tiles.has(x+','+y))break;if(G.fish.some(([a,b],i)=>a===x&&b===y&&!st.got.has(i)))return `さかなが あと ${n}ひき！ まだ まえに すすめるかな？`}return `さかなが あと ${n}ひき！ どこを とおれば いいかな？`}
@@ -987,7 +1002,7 @@ function endDrag(e){
   if(bi<0)L.push(n);else L.splice(bi,0,n);
   ins=d.tray&&isC(n)?{c:n.id,a:null}:{c:L===prog?null:d.tg.cont,a:n.id};sel=null;
   if(d.tray)seeNew(d.k);
- }else if(!d.tray){toast('もとの ばしょに もどしたよ',false,1400)}
+ }else if(!d.tray){const id=d.id,c=parentId(prog,id);if(c!==undefined){snap();const L=listOf(c),i=L.findIndex(x=>x.id===id);L.splice(i,1);if(ins.c===id||(ins.c!==null&&!find(prog,ins.c)))resetIns();sel=null;if(errId===id)errId=null;toast('ブロックを けしたよ（「1つもどす」で もどせるよ）',false,2400)}}
  show();
 }
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
