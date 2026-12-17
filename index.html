@@ -712,7 +712,7 @@ const TH={
   ang:ISOANG,names:ISONAME,c:isoC,view:isoView,
   board:pixBoard,
   fish:()=>spr(PX.fish,3,-24,-40,false,pxPal(curLook())),fshadow:'<rect x="-14" y="-3" width="28" height="6" fill="rgba(0,0,0,.25)"/>',
-  peng:(d,mood)=>{const idle=!running&&!mood&&G&&st.x===G.s[0]&&st.y===G.s[1],k=mood==='happy'?'happy':idle?'front':d>=2?'back':'side',lk=curLook();return spr(pxLook(PX[k],k,lk),4,-32,-58,d===1,pxPal(lk))},pshadow:'<rect x="-20" y="-4" width="40" height="8" fill="rgba(0,0,0,.25)"/>',
+  peng:(d,mood,ghost)=>{const idle=!ghost&&!running&&!mood&&G&&st.x===G.s[0]&&st.y===G.s[1],k=mood==='happy'?'happy':idle?'front':d>=2?'back':'side',lk=curLook();return spr(pxLook(PX[k],k,lk),4,-32,-58,d===1,pxPal(lk))},pshadow:'<rect x="-20" y="-4" width="40" height="8" fill="rgba(0,0,0,.25)"/>',
   mini:'translate(26 34) scale(.55)',miniD:0,
   lv:()=>'M2 2 H42 V42 H2Z',sh:[SHP,SHP0]
  }
@@ -776,8 +776,7 @@ const HINTS=["「すすむ」で 1マス すすむよ。さかなまで なん�
 function showHint(){const t=HINTS[cur]||'';$('hbt').textContent=t;$('hbub').hidden=!t;$('hintBtn').hidden=!t;$('hintBtn').classList.toggle('on',!!t)}
 function hideHint(){if(!$('hbub').hidden){$('hbub').hidden=true;$('hintBtn').classList.remove('on')}}
 function fishCnt(){const e=$('fcnt');if(e)e.innerHTML=G?`<b>さかな</b>${st.got?.size||0} / ${G.fish.length}`:''}
-function arrowRel(x,y,d){const [ax,ay]=T().c(x,y),[bx,by]=T().c(x+DX[d],y+DY[d]),ux=bx-ax,uy=by-ay,L=Math.hypot(ux,uy)||1,nx=ux/L,ny=uy/L,px=ux*.62,py=uy*.62;
- return `M${R1(px+nx*12)} ${R1(py+ny*12)} L${R1(px-nx*6-ny*11)} ${R1(py-ny*6+nx*11)} L${R1(px-nx*6+ny*11)} ${R1(py-ny*6-nx*11)}Z`}
+function arrowRel(x,y,d){const f=[DX[d],DY[d]],sv=[-DY[d],DX[d]],P=(F,S)=>{const gx=f[0]*F+sv[0]*S,gy=f[1]*F+sv[1]*S;return R1((gx-gy)*TW)+' '+R1((gx+gy)*THh)};const C=.64;return `M${P(C+.27,0)} L${P(C-.19,.25)} L${P(C-.06,0)} L${P(C-.19,-.25)}Z`}
 function dirMark(){const g=$('dirm');if(!g||!G)return;const [ax,ay]=T().c(st.x,st.y);g.style.transform=`translate(${ax}px,${ay}px)`;const k=g.firstChild;
  if(st.mood==='sad'||!G.tiles.has(st.x+','+st.y)){k.innerHTML='';k.dataset.k='';return}
  const key=theme+st.d;if(k.dataset.k!==key){const had=!!k.dataset.k;k.innerHTML=`<path d="${arrowRel(st.x,st.y,st.d)}" fill="#ff9b25" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;k.dataset.k=key;if(had&&running){k.classList.remove('tw');void k.getBBox();k.classList.add('tw')}}}
@@ -805,7 +804,7 @@ function trail(){
  const px=theme==='pixel',c=q=>T().c(q[0],q[1]);
  let o=pts.length>1?`<polyline points="${pts.map(q=>c(q).join(',')).join(' ')}" fill="none" stroke="#ff9b25" stroke-width="${px?6:5}" stroke-dasharray="${px?'6 10':'2 11'}" stroke-linecap="${px?'butt':'round'}" stroke-linejoin="round" opacity=".95"/>`:'';
  if(pts.length>1){const [ex,ey]=c(pts[pts.length-1]);o+=fell?`<path d="M${ex-9},${ey-9} l18,18 M${ex+9},${ey-9} l-18,18" stroke="#e0435a" stroke-width="6" stroke-linecap="${px?'square':'round'}"/>`:px?`<rect x="${ex-7}" y="${ey-7}" width="14" height="14" fill="#ff9b25"/>`:`<circle cx="${ex}" cy="${ey}" r="7" fill="#ff9b25"/>`}
- if(!fell&&!running&&(pts.length>1||S.d!==sd)){const [gx,gy]=c([S.x,S.y]);o+=`<g transform="translate(${gx} ${gy})">${pts.length>1?`<g opacity=".38">${T().peng(S.d,'')}</g>`:''}<path d="${arrowRel(S.x,S.y,S.d)}" fill="#fff" stroke="#ff9b25" stroke-width="3" stroke-dasharray="4 3" stroke-linejoin="round"/></g>`}
+ if(!fell&&!running&&(pts.length>1||S.d!==sd)){const [gx,gy]=c([S.x,S.y]);o+=`<g transform="translate(${gx} ${gy})">${pts.length>1?`<g opacity=".38">${T().peng(S.d,'',true)}</g>`:''}<path d="${arrowRel(S.x,S.y,S.d)}" fill="#fff" stroke="#ff9b25" stroke-width="3" stroke-dasharray="4 3" stroke-linejoin="round"/></g>`}
  tr.innerHTML=o+fm;
 }
 function nextLv(){for(let i=0;i<LV.length;i++){if(i===BONUS)continue;if(i>=20&&!unlocked())break;if(!(stars[i]>0))return i}return -1}
