@@ -192,7 +192,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12p
 #dNo{font-weight:800;min-width:110px;text-align:center}.dbar button.on{background:#ff9b25;color:#fff}.dend{font-weight:800;color:#c77700;background:#fff5cc;border-radius:10px;padding:4px 10px}.dsp{width:18px}
 .dnote{max-width:1100px;margin:0 auto 4px;background:#0d2a3d;color:#fff;border-radius:10px;padding:8px 14px;font-size:15px}
 .dblank{position:absolute;inset:0;z-index:5;background:#000;cursor:none}.dblank.w{background:#fff} .deck:fullscreen .dbar{opacity:.15;transition:opacity .2s}.deck:fullscreen .dbar:hover{opacity:1}
-.howto{max-width:760px;margin:22px auto 0;background:#fff;border-radius:var(--rs);padding:14px 20px;text-align:left;font-size:15px;line-height:1.65;color:#0d2a3d}.howto summary{font-weight:800;font-size:17px;cursor:pointer}.howto h4{margin:14px 0 4px;font-size:15px}.howto ol,.howto ul{margin:0;padding-left:1.4em}.howto .pinline{margin:10px 0 0;background:#fff5cc;border-radius:10px;padding:8px 12px}.howto .pinline b{font-size:20px;letter-spacing:3px}
+.howto{max-width:760px;margin:22px auto 0;background:#fff;border-radius:var(--rs);padding:14px 20px;text-align:left;font-size:15px;line-height:1.65;color:#0d2a3d}.howto summary{font-weight:800;font-size:17px;cursor:pointer}.howto.ansd{max-width:none}.howto h4{margin:14px 0 4px;font-size:15px}.howto ol,.howto ul{margin:0;padding-left:1.4em}.howto .pinline{margin:10px 0 0;background:#fff5cc;border-radius:10px;padding:8px 12px}.howto .pinline b{font-size:20px;letter-spacing:3px}
 .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 0}.mb{background:#fff;color:#1d4f73;border-radius:var(--r);padding:0 18px;min-height:48px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(76,182,230,.3);font-family:var(--title)}
 .th-pixel .mb{border:3px solid #1a1c2c;box-shadow:3px 3px 0 #000;color:#1a1c2c}
 .tmrow{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#f1f9fd;border-radius:var(--rs);padding:12px 14px;margin:10px 0;font-size:15px;cursor:pointer}.tmrow input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#ff9b25}.tmrow small{color:#4f6f84;font-weight:500}.tmrow.col{flex-direction:column;gap:6px;cursor:default}
@@ -808,13 +808,13 @@ function trail(){
  if(!fell&&!running&&(pts.length>1||S.d!==sd)){const [gx,gy]=c([S.x,S.y]);o+=`<g transform="translate(${gx} ${gy})">${pts.length>1?`<g opacity=".38">${T().peng(S.d,'',true)}</g>`:''}<path d="${arrowRel(S.x,S.y,S.d)}" fill="#fff" stroke="#ff9b25" stroke-width="3" stroke-dasharray="4 3" stroke-linejoin="round"/></g>`}
  tr.innerHTML=o+fm;
 }
-function nextLv(){for(let i=0;i<LV.length;i++){if(i===BONUS)continue;if(i>=20&&!unlocked())break;if(!(stars[i]>0))return i}return -1}
+function nextLv(){for(let i=0;i<LV.length;i++){if(i===BONUS)continue;if(i>=10&&!unlocked())break;if(!(stars[i]>0))return i}return -1}
 function lvBar(){
  const nx=nextLv();$('startw').innerHTML=nx<0?'':`<button class="startb" data-lv="${nx}">${stars.some(x=>x>0)?'つづきから':'はじめから'} ▶<small>${nx>=20?'ボーナス'+(nx-19):'ステージ'+(nx+1)}：${LV[nx].t}</small></button>`;
  {const nc=stars.slice(0,20).filter(x=>x>0).length,nb=stars.slice(20,23).filter(x=>x>0).length,ns=stars.slice(0,23).reduce((a,x)=>a+(x||0),0);
   $('mpbar').innerHTML=`<div class="mpr"><span>クリア <b>${nc}</b> / 20</span><span>ボーナス <b>${nb}</b> / 3</span><span>★ <b>${ns}</b> / 69</span></div><div class="pbar"><i style="width:${Math.round(nc/20*100)}%"></i></div>`}
- let o='';for(const c of [1,2,3,4,5]){const lock=c===5&&!unlocked();
-  o+=`<h3 class="chh">${CH[c]}${lock?'　🔒':''}</h3>`+(lock?`<p class="mnote" style="text-align:left;margin:0 0 6px">だい2しょうまで クリアすると ひらくよ（いま ${clearedN()} / 10）</p>`:'')+'<div class="sgrid">';
+ let o='';for(const c of [1,2,3,4,5]){const lock=c>=3&&!unlocked();
+  o+=`<h3 class="chh">${CH[c]}${lock?'　🔒':''}</h3>`+(lock&&c===3?`<p class="mnote" style="text-align:left;margin:0 0 6px">ステージ1〜10を ぜんぶ クリアすると、だい3しょうから さきが ひらくよ（いま ${clearedN()} / 10）</p>`:'')+'<div class="sgrid">';
   LV.forEach((l,i)=>{if(l.ch!==c||(i===BONUS&&!aiOn))return;const s=stars[i]||0,les=LES[l.lesson],lb=c===5?(l.bonus?'★':'B'+(i-19)):i+1;
    o+=`<button class="scard${s?' done':''}${i===nx?' next':''}${chance(i)?' chance':''}${c===5?' bonus':''}${lock?' lock':''}" data-lv="${i}"${lock?' disabled':''}><span class="no">${lb}</span><span class="ln">${les?les.n:''}</span><span class="tt">${l.t}</span><span class="ss">${s?'★'.repeat(s)+'☆'.repeat(3-s):''}${s&&sups[i]?CROWN:''}${chance(i)?CROWN_O+'<span class="chn">スーパー ねらえる！</span>':''}</span></button>`});
   o+='</div>'}
@@ -880,7 +880,7 @@ function menuWorlds(){
 }
 function mkProg(p){return (p||[]).map(n=>typeof n==='string'?{id:uid++,k:n}:n.if?{id:uid++,k:'if',c:mkProg(n.c)}:{id:uid++,k:'rep',n:n.r,c:mkProg(n.c)})}
 function setGoal(){const i=cur,L=LV[i];$('schip').innerHTML=chance(i)?CROWN_O+'スーパー ねらえる！':'';$('goal').textContent=`${L.bonus?'ボーナス':L.ch===5?'ボーナス'+(i-19):'ステージ'+(i+1)}：${L.t}`+(stars[i]?'  '+'★'.repeat(stars[i])+'☆'.repeat(3-stars[i]):'')}
-const canGo=i=>i>=0&&i<LV.length&&(i<20||unlocked())&&(i!==BONUS||aiOn);
+const canGo=i=>i>=0&&i<LV.length&&(i<10||unlocked())&&(i!==BONUS||aiOn);
 function nav(){$('prevBtn').disabled=!canGo(cur-1);$('nextBtn').disabled=!canGo(cur+1)}
 function confetti(){const f=$('fx'),C=['#ff9b25','#7ccf3a','#4cb6e6','#a066e8','#ffc83d','#ff5c8a'],R=()=>Math.random();f.innerHTML=Array.from({length:46},(_,k)=>`<i class="cf" style="left:${(R()*100).toFixed(1)}%;background:${C[k%C.length]};--dx:${Math.round(R()*160-80)}px;--rot:${Math.round(R()*720-360)}deg;animation-duration:${(2.2+R()*1.6).toFixed(2)}s;animation-delay:${(R()*.7).toFixed(2)}s;${k%3?'':'border-radius:50%;'}"></i>`).join('');clearTimeout(confetti.t);confetti.t=setTimeout(()=>{f.innerHTML=''},5200)}
 function load(i,quiet){
@@ -961,12 +961,12 @@ function win(){
  $('op').textContent=sup?`めやすより ${p-c}こ すくない！`:s===3?`${c}こで かんぺき！`:`${c}こで クリア！ めやすは ${p}こ`;
  $('ocard').classList.toggle('super',sup);$('retry').style.display=s<3?'':'none';if(sup)confetti();else $('fx').innerHTML='';
  const newly=cur<20&&!was&&unlocked(),last=cur===19||cur===22;
- nextAct=cur>=22?()=>{$('over').classList.remove('show');menuWorlds()}:cur===19?(unlocked()?()=>load(20):()=>{$('over').classList.remove('show');menuWorlds()}):()=>load(cur+1);
- $('next').textContent=cur>=22?'メニューへ ▶':cur===19&&!unlocked()?'メニューへ ▶':cur===19?'ボーナスしょうへ ▶':LV[cur+1]?.ch!==LV[cur].ch?'つぎの しょうへ ▶':'つぎへ ▶';
+ const toMenu=cur>=22||!canGo(cur+1);nextAct=toMenu?()=>{$('over').classList.remove('show');menuWorlds()}:()=>load(cur+1);
+ $('next').textContent=toMenu?'メニューへ ▶':cur===19?'ボーナスしょうへ ▶':LV[cur+1]?.ch!==LV[cur].ch?'つぎの しょうへ ▶':'つぎへ ▶';
  {const u=usedAlg(prog),core=CORE[LV[cur].lesson],les=LES[LV[cur].lesson],ok=!core||u[core],nm=u.f?'もしも':u.n?'2じゅうループ':u.r?'くりかえし':'じゅんばん';
   $('oalg').textContent=les&&ok?'できた アルゴリズム：'+les.n:'つかった アルゴリズム：'+nm;
   $('ohint').textContent=winMsg||(ok?'':core==='r'?'つぎは「くりかえす」を つかってみよう！':core==='n'?'くりかえしの なかに くりかえしを いれてみよう！':'つぎは「もしも」を つかってみよう！')}
- $('onews').textContent=newly?'ボーナスしょうが ひらいたよ！':learnN==='rep'?'ステージ1〜5で スーパー クリアが ねらえるよ！':learnN==='nest'?'ステージ8・10・18で スーパー クリアが ねらえるよ！':LV[cur].vars?'3つの みち ぜんぶ クリア！':'';
+ $('onews').textContent=newly?'だい3しょうと ボーナスしょうが ひらいたよ！':cur<10&&!unlocked()&&cur===9?`ステージ1〜10を ぜんぶ クリアすると、だい3しょうが ひらくよ（いま ${clearedN()} / 10）`:learnN==='rep'?'ステージ1〜5で スーパー クリアが ねらえるよ！':learnN==='nest'?'ステージ8・10・18で スーパー クリアが ねらえるよ！':LV[cur].vars?'3つの みち ぜんぶ クリア！':'';
  $('oimg').innerHTML=theme==='classic'?`<img src="${IMG.happy.src}" alt="">`:theme==='voxel'?`<svg viewBox="-42 -62 84 70" width="156" height="130">${voxR(vpm(true,curLook()),.05,0,5.5,6,0)}</svg>`:`<svg viewBox="0 0 16 16" width="130" height="130" shape-rendering="crispEdges">${spr(pxLook(PX.happy,'happy',curLook()),1,0,0,false,pxPal(curLook()))}</svg>`;$('over').classList.add('show');lvBar();setGoal();nav();
 }
 
@@ -1041,7 +1041,7 @@ function showAns(){
 }
 function ansList(){
  if(!TEACHER)return;
- $('ansList').innerHTML='<h3 class="chh">答え一覧（講師用）</h3>'+LV.map((l,i)=>{if(i===BONUS)return '';const sol=SOLS[i],les=LES[l.lesson];return `<div class="ansrow"><div class="mm">${mapsOf(i)}</div><div><h4>${l.ch===5?(l.bonus?'★':'B'+(i-19)):i+1}. ${l.t}</h4><p>${les?les.k.replace(/（.*）/,''):'自由'}・ブロック${ansCount(sol)}個</p>${tipOf(i)?`<p style="margin-top:4px">${tipOf(i)}</p>`:''}</div><div class="eq"><div class="row">${ansHTML(sol)}</div></div>${supHTML(i,false)}</div>`}).join('');
+ $('ansList').innerHTML='<details class="howto ansd"><summary>答え一覧（講師用）</summary>'+LV.map((l,i)=>{if(i===BONUS)return '';const sol=SOLS[i],les=LES[l.lesson];return `<div class="ansrow"><div class="mm">${mapsOf(i)}</div><div><h4>${l.ch===5?(l.bonus?'★':'B'+(i-19)):i+1}. ${l.t}</h4><p>${les?les.k.replace(/（.*）/,''):'自由'}・ブロック${ansCount(sol)}個</p>${tipOf(i)?`<p style="margin-top:4px">${tipOf(i)}</p>`:''}</div><div class="eq"><div class="row">${ansHTML(sol)}</div></div>${supHTML(i,false)}</div>`}).join('')+'</details>';
 }
 const ifb=inner=>`<div class="loop iff"><div class="lh"><span class="lt"><svg width="18" height="18" viewBox="-15 -15 30 30" aria-hidden="true">${IFI}</svg>もしも</span>${IFPIC}<span class="cond">まえが うみ？</span></div><div class="lbody"><div class="seq">${inner}</div></div></div>`;
 const lp=(n,inner)=>`<div class="loop"><div class="lh"><svg width="24" height="24" viewBox="-15 -15 30 30">${REPI}</svg><span class="cnt">${n}かい</span></div><div class="lbody"><div class="seq">${inner}</div></div></div>`;
@@ -1210,25 +1210,25 @@ function resetAll(keepHome){if(!keepHome)ls.set(PK+'home',0);ls.set(PK+'openB',0
  cur=0;G=null;load(0,true);menuWorlds()}
 /* ---------- teacher menu (hidden in student build: long-press title + PIN) ---------- */
 const TPIN='2405';
-const HOWTO=()=>`<details class="howto" open><summary>当日の運用手順（生徒用の端末）</summary>
+const HOWTO=()=>`<details class="howto"><summary>当日の運用手順（生徒用の端末）</summary>
 <p class="pinline">生徒用の講師メニューの暗証番号：<b>${TPIN}</b></p><p class="note" style="margin:6px 0 0">講師用ページ（GitHub）：${HOME_URL}teacher.html　開くときのパスワードも同じ番号です。</p>
-<h4>1回目の前（各端末で1回）</h4><ol><li>生徒用ページを開き、メニュー画面のタイトル「ペンギンの さかなコード」を<b>3秒長押し</b>します。</li><li>暗証番号 <b>${TPIN}</b> を入れて「開く」を押します。</li><li>「この端末の記録をすべて消す」を<b>2回</b>押します（1回目で赤くなり、4秒以内にもう一度）。</li><li>「閉じる」を押します。閉じると鍵がかかり、子どもは開けません。</li></ol>
-<h4>2回目以降の前（各端末）</h4><ol><li>タイトルを3秒長押し → 暗証番号 → 「この端末の記録をすべて消す」を2回 → 「閉じる」。</li></ol>
-<h4>説明スライド</h4><ol><li>講師用ページのメニューにある「📽 当日の説明スライド（投影用）」を押し、「全画面」でプロジェクターに映します。</li><li>「はじめ」（7枚・約5分）と「まとめ」（5枚・約5分）は別々のスライドです。はじめは「きょうの もくひょう」で止まるので、そこで閉じてプレイ開始。終了前に開き直して「まとめ」ボタンから始めます。</li><li>次へ：→ ↓ PageDown・スペース・クリック・マウスのホイール。前へ：← ↑ PageUp。プレゼン用のクリッカー（PowerPointで使えるもの）もそのまま使えます。</li><li>クリッカーの開始ボタン（F5）で全画面、B か . で画面を黒く（もう一度押すと戻る）。N キーか「講師メモ」で、話すことのメモを表示します（投影中は隠しておけます）。</li><li>クリッカーが反応しないときは、スライドを1回クリックしてから押してください（ほかのウィンドウを触ると、キーがブラウザに届かなくなります）。全画面にしていない状態で押すと、下の番号の所に受け取ったキーの名前が出ます。</li></ol><h4>早く進んだ子</h4><ol><li>その子の端末でタイトルを3秒長押し → 暗証番号 → 「ボーナスしょうを開く」→「閉じる」。だい2しょうまで終わっていなくても「もしも」のステージに進めます。</li><li>次の回の前に「この端末の記録をすべて消す」をすると、ボーナスしょうも閉じます。</li></ol><h4>時間内に終わらなかった子</h4><ol><li>メニューの下の「📱 おうちで つづきを する」を押します。</li><li>その場で、保護者のスマホのカメラでQRコードを読み取ってもらいます。読み取った時点で記録がスマホに入り、家ではページを開くだけで続きから遊べます。</li><li>控えとして、QRコードの画面を写真に撮ってもらいます。あとで写真のQRコードを読み取れば（iPhoneは写真アプリでQRを長押し、AndroidはGoogleレンズ）、続きから始められます。</li></ol>
+<h4>1回目の前（各端末で1回）</h4><ol><li>生徒用ページを開き、メニュー画面の「えの スタイル」で<b>クラシック</b>を選びます。</li><li>メニュー画面のタイトル「ペンギンの さかなコード」を<b>3秒長押し</b>します。</li><li>暗証番号 <b>${TPIN}</b> を入れて「開く」を押します。</li><li>「この端末の記録をすべて消す」を<b>2回</b>押します（1回目で赤くなり、4秒以内にもう一度）。</li><li>「閉じる」を押します。閉じると鍵がかかり、子どもは開けません。</li></ol>
+<h4>2回目以降の前（各端末）</h4><ol><li>前の子の画面で「かんたん」がオンならオフにする（初期化しても残るため）。</li><li>「☰ ステージ」でメニュー画面にして、「えの スタイル」で<b>クラシック</b>を選ぶ。</li><li>タイトルを3秒長押し → 暗証番号 → 「この端末の記録をすべて消す」を2回 → 「閉じる」。</li></ol>
+<h4>説明スライド</h4><ol><li>講師用ページのメニューにある「📽 当日の説明スライド（投影用）」を押し、「全画面」でプロジェクターに映します。</li><li>「はじめ」（7枚・約5分）と「まとめ」（5枚・約5分）は別々のスライドです。はじめは「きょうの もくひょう」で止まるので、そこで閉じてプレイ開始。終了前に開き直して「まとめ」ボタンから始めます。</li><li>次へ：→ ↓ PageDown・スペース・クリック・マウスのホイール。前へ：← ↑ PageUp。プレゼン用のクリッカー（PowerPointで使えるもの）もそのまま使えます。</li><li>クリッカーの開始ボタン（F5）で全画面、B か . で画面を黒く（もう一度押すと戻る）。N キーか「講師メモ」で、話すことのメモを表示します（投影中は隠しておけます）。</li><li>クリッカーが反応しないときは、スライドを1回クリックしてから押してください（ほかのウィンドウを触ると、キーがブラウザに届かなくなります）。全画面にしていない状態で押すと、下の番号の所に受け取ったキーの名前が出ます。</li></ol><h4>だい3しょうから先（ステージ11〜20・ボーナス）</h4><ol><li>生徒用では、ステージ1〜10を全部クリアすると自動で開きます（それまでは🔒）。</li><li>先に開きたいときは、その子の端末でタイトルを3秒長押し → 暗証番号 → 「だい3しょうから先を開く」→「閉じる」。次の回の初期化で閉じます。</li><li>講師用ページでは、最初から全部開いています。</li></ol><h4>時間内に終わらなかった子</h4><ol><li>メニューの下の「📱 おうちで つづきを する」を押します。</li><li>その場で、保護者のスマホのカメラでQRコードを読み取ってもらいます。読み取った時点で記録がスマホに入り、家ではページを開くだけで続きから遊べます。</li><li>控えとして、QRコードの画面を写真に撮ってもらいます。あとで写真のQRコードを読み取れば（iPhoneは写真アプリでQRを長押し、AndroidはGoogleレンズ）、続きから始められます。</li></ol>
 <h4>記録について</h4><ul><li>★などの記録は、その端末のブラウザの中だけに保存されます（サーバーには送りません）。ブラウザのデータを消したり、シークレットウィンドウを閉じたりすると消えます。</li><li>持ち帰りで引き継ぐのは、クリアした★とスーパークリアです。クリアしたときのプログラムも引き継ぎます。</li><li>QRコードには、進み具合そのものが書き込まれています（サーバーには保存しません）。持ち帰りで遊べるのは<b>2027年1月31日（日）まで</b>です。2月1日以降に生徒用ページを開くと「あそべる きかんは おわったよ」と表示され、遊べなくなります（端末の日付で判定。講師用ページは期限なし）。期限後に会場などで使うときは、その画面のタイトルを3秒長押しして暗証番号を入れると、その端末だけ使えるようになります。確実に止めるには、2月以降に生徒用ページ（GitHub Pages）を非公開にしてください。</li></ul></details>`;let tmOK=TEACHER,rstT=0,lpT=null;
 function tmRender(){
  const c=$('tmCard');
  if(!tmOK){c.innerHTML=`<h2>講師メニュー</h2><p class="note">講師用の暗証番号を入れてください。</p><input id="tmPin" type="password" ${COARSE?'inputmode="none" readonly':'inputmode="numeric"'} autocomplete="off" maxlength="8" class="pin">${kpad('tmPin')}<p class="mmsg bad" id="tmMsg"></p><div class="mrow"><button class="go" id="tmGo">開く</button><button class="sub" data-tmclose>閉じる</button></div>`;if(!COARSE)setTimeout(()=>$('tmPin')?.focus(),50);return}
  c.innerHTML=`<h2>講師メニュー</h2><p class="note">${TEACHER?'講師用の記録と設定です。':'この端末（生徒用）の設定です。'}</p>
  
- ${TEACHER?'':`<div class="tmrow col"><b>ボーナスしょう（もしも）</b><small>この端末だけ、だい2しょうまでクリアしていなくてもボーナスしょうを開きます。記録の初期化で元に戻ります。いま：${ls.get(PK+'openB',0)?'開いている':'閉じている'}</small><button class="sub" id="opBtn">${ls.get(PK+'openB',0)?'ボーナスしょうを閉じる':'ボーナスしょうを開く'}</button></div>`}
+ ${TEACHER?'':`<div class="tmrow col"><b>だい3しょう〜ボーナスしょう</b><small>ふだんは、ステージ1〜10を全部クリアすると自動で開きます。ここで開くと、この端末だけ先に開きます。記録の初期化で元に戻ります。いま：${ls.get(PK+'openB',0)?'開いている':'閉じている'}</small><button class="sub" id="opBtn">${ls.get(PK+'openB',0)?'だい3しょうから先を閉じる':'だい3しょうから先を開く'}</button></div>`}
  <div class="tmrow col"><b>記録の初期化</b><small>★・保存したプログラム・スーパークリア・説明の既読を消します。絵のスタイルとかんたんモードは残ります。</small><button class="rst" id="rstBtn">この端末の記録をすべて消す</button></div>
  <p class="mmsg" id="tmMsg"></p><div class="mrow"><button class="go" data-tmclose>閉じる</button></div>`}
 function tmOpen(){tmRender();$('tmOv').classList.add('show')}
 $('tmOv').addEventListener('click',e=>{const t=e.target;
  if(t.id==='tmOv'||t.closest('[data-tmclose]')){$('tmOv').classList.remove('show');if(!TEACHER)tmOK=false;rstT=0;return}
  if(t.id==='tmGo'){if($('tmPin').value===TPIN){tmOK=true;tmRender()}else{$('tmMsg').textContent='暗証番号が違います';$('tmPin').value=''}return}
- if(t.id==='opBtn'){const o=!ls.get(PK+'openB',0);ls.set(PK+'openB',o?1:0);lvBar();nav();tmRender();$('tmMsg').textContent=o?'ボーナスしょうを開きました。':'ボーナスしょうを閉じました。';return}
+ if(t.id==='opBtn'){const o=!ls.get(PK+'openB',0);ls.set(PK+'openB',o?1:0);lvBar();nav();tmRender();$('tmMsg').textContent=o?'だい3しょうから先を開きました。':'だい3しょうから先を閉じました。';return}
  if(t.id==='rstBtn'){if(Date.now()-rstT<4000){rstT=0;resetAll();tmRender();$('tmMsg').textContent='この端末の記録をすべて消しました。';return}
   rstT=Date.now();t.classList.add('arm');t.textContent='本当に消す場合は、もう一度押してください';setTimeout(()=>{if(t.isConnected&&Date.now()-rstT>=3900){t.classList.remove('arm');t.textContent='この端末の記録をすべて消す'}},4000)}});
 $('tmOv').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tmPin')$('tmGo').click()});
